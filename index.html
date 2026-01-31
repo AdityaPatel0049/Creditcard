@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Card Fraud Detection | ML Model Comparison</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Manrope:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #1c2128;
+            --accent-blue: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-orange: #f97316;
+            --accent-red: #f85149;
+            --accent-purple: #a371f7;
+            --text-primary: #f0f6fc;
+            --text-secondary: #8b949e;
+            --text-tertiary: #6e7681;
+            --border: #30363d;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--accent-blue);
+            border-radius: 50%;
+            animation: float 20s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.3;
+            }
+            25% {
+                transform: translate(100px, -100px) scale(1.2);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translate(-50px, -200px) scale(0.8);
+                opacity: 0.4;
+            }
+            75% {
+                transform: translate(-150px, -100px) scale(1.1);
+                opacity: 0.6;
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 3rem;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(13, 17, 23, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            padding: 1.25rem 0;
+        }
+
+        .nav-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 800;
+            background: var(--gradient-3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-blue);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 8rem 0 6rem;
+            position: relative;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-content {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.25rem;
+            background: rgba(88, 166, 255, 0.1);
+            border: 1px solid var(--accent-blue);
+            border-radius: 50px;
+            color: var(--accent-blue);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: clamp(2.75rem, 7vw, 5.5rem);
+            font-weight: 800;
+            line-height: 1.05;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .gradient-text {
+            background: var(--gradient-3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-description {
+            font-size: 1.35rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: 2.5rem;
+            line-height: 1.7;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--gradient-3);
+            color: white;
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-blue);
+            background: rgba(88, 166, 255, 0.1);
+        }
+
+        /* Hero Stats */
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .stat-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(88, 166, 255, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            font-family: 'IBM Plex Mono', monospace;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        /* Section Styles */
+        section {
+            padding: 6rem 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-tag {
+            display: inline-block;
+            color: var(--accent-blue);
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-size: clamp(2.25rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .section-description {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Model Comparison Grid */
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .model-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .model-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-1);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .model-card:nth-child(2)::before { background: var(--gradient-2); }
+        .model-card:nth-child(3)::before { background: var(--gradient-3); }
+        .model-card:nth-child(4)::before { background: var(--gradient-4); }
+
+        .model-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .model-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .model-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+        }
+
+        .model-name {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .model-badge {
+            padding: 0.35rem 0.85rem;
+            background: rgba(88, 166, 255, 0.15);
+            border: 1px solid var(--accent-blue);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+        }
+
+        .model-description {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            line-height: 1.7;
+        }
+
+        .model-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric {
+            background: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .metric-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--accent-green);
+            font-family: 'IBM Plex Mono', monospace;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .model-details {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .details-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .details-title {
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+        }
+
+        .details-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .details-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .details-item::before {
+            content: '→';
+            color: var(--accent-blue);
+            font-weight: 700;
+        }
+
+        /* Performance Comparison */
+        .comparison-section {
+            background: var(--bg-secondary);
+            border-radius: 24px;
+            padding: 4rem 3rem;
+            margin-top: 4rem;
+        }
+
+        .comparison-grid {
+            display: grid;
+            gap: 2.5rem;
+        }
+
+        .metric-comparison {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .metric-comparison-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .metric-comparison-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .bars-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .bar-label {
+            min-width: 180px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .bar-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 40px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 8px;
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            padding: 0 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: white;
+        }
+
+        .bar-fill.gradient-1 { background: var(--gradient-1); }
+        .bar-fill.gradient-2 { background: var(--gradient-2); }
+        .bar-fill.gradient-3 { background: var(--gradient-3); }
+        .bar-fill.gradient-4 { background: var(--gradient-4); }
+
+        .bar-value {
+            min-width: 60px;
+            text-align: right;
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Confusion Matrix Grid */
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .matrix-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+        }
+
+        .matrix-header {
+            margin-bottom: 2rem;
+        }
+
+        .matrix-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .confusion-matrix {
+            display: grid;
+            grid-template-columns: auto 1fr 1fr;
+            grid-template-rows: auto 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .matrix-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+        }
+
+        .matrix-cell {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .matrix-cell:hover {
+            border-color: var(--accent-blue);
+            transform: scale(1.05);
+        }
+
+        .cell-value {
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--accent-green);
+        }
+
+        .matrix-cell.error .cell-value {
+            color: var(--accent-red);
+        }
+
+        .cell-label {
+            font-size: 0.7rem;
+            color: var(--text-tertiary);
+            margin-top: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        /* Key Insights */
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .insight-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .insight-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(88, 166, 255, 0.1) 0%, transparent 70%);
+        }
+
+        .insight-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+            background: rgba(88, 166, 255, 0.1);
+        }
+
+        .insight-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .insight-text {
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 4rem 0 2rem;
+            margin-top: 6rem;
+            text-align: center;
+        }
+
+        .footer-text {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .tech-tags {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        .tech-tag {
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        /* Code Section Styles */
+        .code-workflow {
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .code-step {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .code-step:hover {
+            border-color: var(--accent-blue);
+            box-shadow: 0 10px 40px rgba(88, 166, 255, 0.1);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .step-number-badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--gradient-3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: white;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .step-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .code-block {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .code-lang {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .copy-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(88, 166, 255, 0.1);
+            border: 1px solid var(--accent-blue);
+            border-radius: 6px;
+            color: var(--accent-blue);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        pre {
+            margin: 0;
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+        code {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: var(--text-primary);
+        }
+
+        /* Syntax highlighting */
+        .keyword { color: #ff7b72; }
+        .string { color: #a5d6ff; }
+        .comment { color: var(--text-tertiary); }
+        .function { color: #d2a8ff; }
+
+        /* Code Tabs */
+        .code-tabs {
+            margin-top: 1rem;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .tab-btn.active {
+            background: var(--gradient-3);
+            border-color: transparent;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Visualization Section */
+        .viz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .viz-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .viz-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(88, 166, 255, 0.15);
+        }
+
+        .viz-card.large {
+            grid-column: 1 / -1;
+        }
+
+        .viz-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .viz-card.large .chart-container {
+            height: 400px;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .models-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1.5rem;
+            }
+
+            .nav-content {
+                padding: 0 1.5rem;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-description {
+                font-size: 1.1rem;
+            }
+
+            .comparison-section {
+                padding: 2.5rem 1.5rem;
+            }
+
+            .bar-label {
+                min-width: 120px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-content">
+            <div class="logo">FRAUD DETECT ML</div>
+            <ul class="nav-links">
+                <li><a href="#models">Models</a></li>
+                <li><a href="#comparison">Comparison</a></li>
+                <li><a href="#code">Code</a></li>
+                <li><a href="#visualizations">Graphs</a></li>
+                <li><a href="#insights">Insights</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-grid">
+                <div class="hero-content">
+                    <div class="badge">
+                        <span>🔬</span>
+                        Machine Learning Research
+                    </div>
+                    <h1>
+                        <span class="gradient-text">Credit Card</span><br>
+                        Fraud Detection
+                    </h1>
+                    <p class="hero-description">
+                        Comprehensive comparison of four machine learning algorithms for detecting fraudulent credit card transactions with exceptional accuracy and precision.
+                    </p>
+                    <div class="cta-buttons">
+                        <a href="#models" class="btn btn-primary">
+                            Explore Models
+                            <span>→</span>
+                        </a>
+                        <a href="#comparison" class="btn btn-secondary">
+                            View Comparison
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-box">
+                        <div class="stat-number">4</div>
+                        <div class="stat-label">ML Algorithms Tested</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">85K+</div>
+                        <div class="stat-label">Test Samples</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">99.97%</div>
+                        <div class="stat-label">Best Accuracy</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">95%</div>
+                        <div class="stat-label">Peak Precision</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Models Section -->
+    <section id="models">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-tag">Algorithm Analysis</div>
+                <h2>Model Portfolio</h2>
+                <p class="section-description">
+                    Four distinct machine learning approaches, each with unique strengths and trade-offs for fraud detection scenarios
+                </p>
+            </div>
+
+            <div class="models-grid">
+                <!-- Decision Tree -->
+                <div class="model-card">
+                    <div class="model-header">
+                        <div>
+                            <h3 class="model-name">Decision Tree</h3>
+                        </div>
+                        <div class="model-badge">Interpretable</div>
+                    </div>
+                    <p class="model-description">
+                        Tree-based algorithm using entropy criterion for splitting. Offers excellent interpretability and handles non-linear relationships effectively.
+                    </p>
+                    <div class="model-metrics">
+                        <div class="metric">
+                            <div class="metric-value">83%</div>
+                            <div class="metric-label">Precision</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">81%</div>
+                            <div class="metric-label">Recall</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">82%</div>
+                            <div class="metric-label">F1-Score</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">99.97%</div>
+                            <div class="metric-label">Accuracy</div>
+                        </div>
+                    </div>
+                    <div class="model-details">
+                        <div class="details-section">
+                            <div class="details-title">Strengths</div>
+                            <div class="details-list">
+                                <div class="details-item">Highly interpretable decision paths</div>
+                                <div class="details-item">Handles non-linear relationships</div>
+                                <div class="details-item">Fast training and prediction</div>
+                            </div>
+                        </div>
+                        <div class="details-section">
+                            <div class="details-title">Weaknesses</div>
+                            <div class="details-list">
+                                <div class="details-item">Prone to overfitting</div>
+                                <div class="details-item">Sensitive to data variations</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logistic Regression -->
+                <div class="model-card">
+                    <div class="model-header">
+                        <div>
+                            <h3 class="model-name">Logistic Regression</h3>
+                        </div>
+                        <div class="model-badge">Efficient</div>
+                    </div>
+                    <p class="model-description">
+                        Linear model estimating probability of fraud. Simple, fast, and effective for linearly separable patterns with low computational requirements.
+                    </p>
+                    <div class="model-metrics">
+                        <div class="metric">
+                            <div class="metric-value">88%</div>
+                            <div class="metric-label">Precision</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">61%</div>
+                            <div class="metric-label">Recall</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">72%</div>
+                            <div class="metric-label">F1-Score</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">99.91%</div>
+                            <div class="metric-label">Accuracy</div>
+                        </div>
+                    </div>
+                    <div class="model-details">
+                        <div class="details-section">
+                            <div class="details-title">Strengths</div>
+                            <div class="details-list">
+                                <div class="details-item">Simple and computationally efficient</div>
+                                <div class="details-item">Good for linearly separable data</div>
+                                <div class="details-item">Minimal resource requirements</div>
+                            </div>
+                        </div>
+                        <div class="details-section">
+                            <div class="details-title">Weaknesses</div>
+                            <div class="details-list">
+                                <div class="details-item">Assumes linear relationships</div>
+                                <div class="details-item">Lower recall for complex patterns</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- K-Nearest Neighbors -->
+                <div class="model-card">
+                    <div class="model-header">
+                        <div>
+                            <h3 class="model-name">K-Nearest Neighbors</h3>
+                        </div>
+                        <div class="model-badge">Adaptive</div>
+                    </div>
+                    <p class="model-description">
+                        Instance-based learning using proximity of neighbors. Adapts to local patterns with high precision and no explicit training phase.
+                    </p>
+                    <div class="model-metrics">
+                        <div class="metric">
+                            <div class="metric-value">92%</div>
+                            <div class="metric-label">Precision</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">74%</div>
+                            <div class="metric-label">Recall</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">82%</div>
+                            <div class="metric-label">F1-Score</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">99.95%</div>
+                            <div class="metric-label">Accuracy</div>
+                        </div>
+                    </div>
+                    <div class="model-details">
+                        <div class="details-section">
+                            <div class="details-title">Strengths</div>
+                            <div class="details-list">
+                                <div class="details-item">No explicit training phase</div>
+                                <div class="details-item">Adapts to local patterns</div>
+                                <div class="details-item">High precision detection</div>
+                            </div>
+                        </div>
+                        <div class="details-section">
+                            <div class="details-title">Weaknesses</div>
+                            <div class="details-list">
+                                <div class="details-item">Slow prediction time</div>
+                                <div class="details-item">Memory intensive for large datasets</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Support Vector Machine -->
+                <div class="model-card">
+                    <div class="model-header">
+                        <div>
+                            <h3 class="model-name">Support Vector Machine</h3>
+                        </div>
+                        <div class="model-badge">Powerful</div>
+                    </div>
+                    <p class="model-description">
+                        Finds optimal hyperplane to separate classes. Excellent for high-dimensional data with superior precision and robustness to outliers.
+                    </p>
+                    <div class="model-metrics">
+                        <div class="metric">
+                            <div class="metric-value">95%</div>
+                            <div class="metric-label">Precision</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">78%</div>
+                            <div class="metric-label">Recall</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">86%</div>
+                            <div class="metric-label">F1-Score</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">99.97%</div>
+                            <div class="metric-label">Accuracy</div>
+                        </div>
+                    </div>
+                    <div class="model-details">
+                        <div class="details-section">
+                            <div class="details-title">Strengths</div>
+                            <div class="details-list">
+                                <div class="details-item">Excellent for high-dimensional data</div>
+                                <div class="details-item">Robust to outliers</div>
+                                <div class="details-item">Highest precision achieved</div>
+                            </div>
+                        </div>
+                        <div class="details-section">
+                            <div class="details-title">Weaknesses</div>
+                            <div class="details-list">
+                                <div class="details-item">Slow training on large datasets</div>
+                                <div class="details-item">Requires parameter tuning</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Performance Comparison -->
+    <section id="comparison">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-tag">Performance Metrics</div>
+                <h2>Model Comparison</h2>
+                <p class="section-description">
+                    Side-by-side analysis of key performance indicators across all four algorithms
+                </p>
+            </div>
+
+            <div class="comparison-section">
+                <div class="comparison-grid">
+                    <!-- Precision Comparison -->
+                    <div class="metric-comparison">
+                        <div class="metric-comparison-header">
+                            <h3 class="metric-comparison-title">Precision (Fraud Detection)</h3>
+                            <span style="color: var(--text-tertiary); font-size: 0.9rem;">Higher is better</span>
+                        </div>
+                        <div class="bars-container">
+                            <div class="bar-row">
+                                <div class="bar-label">Support Vector Machine</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-track">
+                                        <div class="bar-fill gradient-4" style="width: 95%">95%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-value">95%</div>
+                            </div>
+                            <div class="bar-row">
+                                <div class="bar-label">K-Nearest Neighbors</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-track">
+                                        <div class="bar-fill gradient-3" style="width: 92%">92%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-value">92%</div>
+                            </div>
+                            <div class="bar-row">
+                                <div class="bar-label">Logistic Regression</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-track">
+                                        <div class="bar-fill gradient-2" style="width: 88%">88%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-value">88%</div>
+                            </div>
+                            <div class="bar-row">
+                                <div class="bar-label">Decision Tree</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-track">
+                                        <div class="bar-fill gradient-1" style="width: 83%">83%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-value">83%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recall Comparison -->
+                    <div class="metric-comparison">
+                        <div class="metric-comparison-header">
+                            <h3 class="metric-comparison-title">Recall (Fraud Detection)</h3>
+                            <span style="color: var(--text-tertiary); font-size: 0.9rem;">Higher is better</span>
+                        </div>
+                        <div class="bars-container">
+                            <div class="bar-row">
+                                <div class="bar-label">Decision Tree</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-track">
+                                        <div class="bar-fill gradient-1" style="width: 81%">81%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-value">81%</div>
+                            </div>
+                            <div class="bar-row">
+                                <div class="bar-label">Support Vector Machine</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-track">
+                                        <div class="bar-fill gradient-4" style="width: 78%">78%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-value">78%</div>
+                            </div>
+                            <div class="bar-row">
+                                <div class="bar-label">K-Nearest Neighbors</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-track">
+                                        <div class="bar-fill gradient-3" style="width: 74%">74%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-value">74%</div>
+                            </div>
+                            <div class="bar-row">
+                                <div class="bar-label">Logistic Regression</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-track">
+                                        <div class="bar-fill gradient-2" style="width: 61%">61%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-value">61%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- F1-Score Comparison -->
+                    <div class="metric-comparison">
+                        <div class="metric-comparison-header">
+                            <h3 class="metric-comparison-title">F1-Score (Balanced Metric)</h3>
+                            <span style="color: var(--text-tertiary); font-size: 0.9rem;">Higher is better</span>
+                        </div>
+                        <div class="bars-container">
+                            <div class="bar-row">
+                                <div class="bar-label">Support Vector Machine</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-track">
+                                        <div class="bar-fill gradient-4" style="width: 86%">86%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-value">86%</div>
+                            </div>
+                            <div class="bar-row">
+                                <div class="bar-label">Decision Tree</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-track">
+                                        <div class="bar-fill gradient-1" style="width: 82%">82%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-value">82%</div>
+                            </div>
+                            <div class="bar-row">
+                                <div class="bar-label">K-Nearest Neighbors</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-track">
+                                        <div class="bar-fill gradient-3" style="width: 82%">82%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-value">82%</div>
+                            </div>
+                            <div class="bar-row">
+                                <div class="bar-label">Logistic Regression</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-track">
+                                        <div class="bar-fill gradient-2" style="width: 72%">72%</div>
+                                    </div>
+                                </div>
+                                <div class="bar-value">72%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Confusion Matrices -->
+    <section>
+        <div class="container">
+            <div class="section-header">
+                <div class="section-tag">Detailed Analysis</div>
+                <h2>Confusion Matrices</h2>
+                <p class="section-description">
+                    True Positives, True Negatives, False Positives, and False Negatives for each model
+                </p>
+            </div>
+
+            <div class="matrix-grid">
+                <!-- Decision Tree Matrix -->
+                <div class="matrix-card">
+                    <div class="matrix-header">
+                        <h3 class="matrix-title">Decision Tree</h3>
+                    </div>
+                    <div class="confusion-matrix">
+                        <div></div>
+                        <div class="matrix-label">Pred: Legit</div>
+                        <div class="matrix-label">Pred: Fraud</div>
+                        
+                        <div class="matrix-label">Actual: Legit</div>
+                        <div class="matrix-cell">
+                            <div class="cell-value">85,259</div>
+                            <div class="cell-label">True Neg</div>
+                        </div>
+                        <div class="matrix-cell error">
+                            <div class="cell-value">26</div>
+                            <div class="cell-label">False Pos</div>
+                        </div>
+                        
+                        <div class="matrix-label">Actual: Fraud</div>
+                        <div class="matrix-cell error">
+                            <div class="cell-value">30</div>
+                            <div class="cell-label">False Neg</div>
+                        </div>
+                        <div class="matrix-cell">
+                            <div class="cell-value">128</div>
+                            <div class="cell-label">True Pos</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logistic Regression Matrix -->
+                <div class="matrix-card">
+                    <div class="matrix-header">
+                        <h3 class="matrix-title">Logistic Regression</h3>
+                    </div>
+                    <div class="confusion-matrix">
+                        <div></div>
+                        <div class="matrix-label">Pred: Legit</div>
+                        <div class="matrix-label">Pred: Fraud</div>
+                        
+                        <div class="matrix-label">Actual: Legit</div>
+                        <div class="matrix-cell">
+                            <div class="cell-value">85,270</div>
+                            <div class="cell-label">True Neg</div>
+                        </div>
+                        <div class="matrix-cell error">
+                            <div class="cell-value">15</div>
+                            <div class="cell-label">False Pos</div>
+                        </div>
+                        
+                        <div class="matrix-label">Actual: Fraud</div>
+                        <div class="matrix-cell error">
+                            <div class="cell-value">62</div>
+                            <div class="cell-label">False Neg</div>
+                        </div>
+                        <div class="matrix-cell">
+                            <div class="cell-value">96</div>
+                            <div class="cell-label">True Pos</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KNN Matrix -->
+                <div class="matrix-card">
+                    <div class="matrix-header">
+                        <h3 class="matrix-title">K-Nearest Neighbors</h3>
+                    </div>
+                    <div class="confusion-matrix">
+                        <div></div>
+                        <div class="matrix-label">Pred: Legit</div>
+                        <div class="matrix-label">Pred: Fraud</div>
+                        
+                        <div class="matrix-label">Actual: Legit</div>
+                        <div class="matrix-cell">
+                            <div class="cell-value">85,276</div>
+                            <div class="cell-label">True Neg</div>
+                        </div>
+                        <div class="matrix-cell error">
+                            <div class="cell-value">9</div>
+                            <div class="cell-label">False Pos</div>
+                        </div>
+                        
+                        <div class="matrix-label">Actual: Fraud</div>
+                        <div class="matrix-cell error">
+                            <div class="cell-value">41</div>
+                            <div class="cell-label">False Neg</div>
+                        </div>
+                        <div class="matrix-cell">
+                            <div class="cell-value">117</div>
+                            <div class="cell-label">True Pos</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SVM Matrix -->
+                <div class="matrix-card">
+                    <div class="matrix-header">
+                        <h3 class="matrix-title">Support Vector Machine</h3>
+                    </div>
+                    <div class="confusion-matrix">
+                        <div></div>
+                        <div class="matrix-label">Pred: Legit</div>
+                        <div class="matrix-label">Pred: Fraud</div>
+                        
+                        <div class="matrix-label">Actual: Legit</div>
+                        <div class="matrix-cell">
+                            <div class="cell-value">85,277</div>
+                            <div class="cell-label">True Neg</div>
+                        </div>
+                        <div class="matrix-cell error">
+                            <div class="cell-value">8</div>
+                            <div class="cell-label">False Pos</div>
+                        </div>
+                        
+                        <div class="matrix-label">Actual: Fraud</div>
+                        <div class="matrix-cell error">
+                            <div class="cell-value">35</div>
+                            <div class="cell-label">False Neg</div>
+                        </div>
+                        <div class="matrix-cell">
+                            <div class="cell-value">123</div>
+                            <div class="cell-label">True Pos</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Insights -->
+    <section id="insights">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-tag">Research Findings</div>
+                <h2>Key Insights</h2>
+            </div>
+
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <div class="insight-icon">🎯</div>
+                    <h3 class="insight-title">Precision Leader</h3>
+                    <p class="insight-text">
+                        Support Vector Machine achieved the highest precision at 95%, making it ideal for scenarios where false positives are costly and must be minimized.
+                    </p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">🔍</div>
+                    <h3 class="insight-title">Recall Champion</h3>
+                    <p class="insight-text">
+                        Decision Tree demonstrated the best recall at 81%, catching more fraudulent transactions overall despite slightly lower precision.
+                    </p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">⚖️</div>
+                    <h3 class="insight-title">Balanced Performance</h3>
+                    <p class="insight-text">
+                        SVM achieved the highest F1-Score (86%), offering the best balance between precision and recall for comprehensive fraud detection.
+                    </p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">⚡</div>
+                    <h3 class="insight-title">Speed vs Accuracy</h3>
+                    <p class="insight-text">
+                        Logistic Regression offers the fastest predictions with minimal computational overhead, though with lower recall compared to other models.
+                    </p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">🎲</div>
+                    <h3 class="insight-title">Interpretability</h3>
+                    <p class="insight-text">
+                        Decision Tree provides the most interpretable results, allowing stakeholders to understand exactly why a transaction was flagged as fraudulent.
+                    </p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">📊</div>
+                    <h3 class="insight-title">Class Imbalance</h3>
+                    <p class="insight-text">
+                        All models handled the severe class imbalance well (158 fraud cases vs 85,285 legitimate), with accuracy exceeding 99.9% across the board.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Code Implementation -->
+    <section id="code">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-tag">Implementation</div>
+                <h2>Code & Methodology</h2>
+                <p class="section-description">
+                    Step-by-step implementation from data loading to model evaluation
+                </p>
+            </div>
+
+            <div class="code-workflow">
+                <!-- Step 1: Data Loading -->
+                <div class="code-step">
+                    <div class="step-header">
+                        <div class="step-number-badge">01</div>
+                        <h3 class="step-title">Data Loading & Exploration</h3>
+                    </div>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code>import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Load the dataset
+df = pd.read_csv('creditcard.csv')
+
+# Explore the data
+print(df.head())
+print(df.info())
+print(df.describe())</code></pre>
+                    </div>
+                </div>
+
+                <!-- Step 2: Data Preparation -->
+                <div class="code-step">
+                    <div class="step-header">
+                        <div class="step-number-badge">02</div>
+                        <h3 class="step-title">Feature Engineering & Split</h3>
+                    </div>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code>from sklearn.model_selection import train_test_split
+
+# Separate features and target
+X = df.drop('Class', axis=1)
+y = df['Class']
+
+# Split data (70% train, 30% test)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.30, random_state=42
+)</code></pre>
+                    </div>
+                </div>
+
+                <!-- Step 3: Model Training (Tabbed) -->
+                <div class="code-step">
+                    <div class="step-header">
+                        <div class="step-number-badge">03</div>
+                        <h3 class="step-title">Model Training</h3>
+                    </div>
+                    
+                    <div class="code-tabs">
+                        <div class="tab-buttons">
+                            <button class="tab-btn active" onclick="switchTab(event, 'dt')">Decision Tree</button>
+                            <button class="tab-btn" onclick="switchTab(event, 'lr')">Logistic Regression</button>
+                            <button class="tab-btn" onclick="switchTab(event, 'knn')">KNN</button>
+                            <button class="tab-btn" onclick="switchTab(event, 'svm')">SVM</button>
+                        </div>
+                        
+                        <div id="dt" class="tab-content active">
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-lang">Python</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code>from sklearn.tree import DecisionTreeClassifier
+
+# Create and train the model
+dtree = DecisionTreeClassifier(
+    criterion='entropy', 
+    random_state=0
+)
+dtree.fit(X_train, y_train)
+
+# Make predictions
+predictions = dtree.predict(X_test)</code></pre>
+                            </div>
+                        </div>
+                        
+                        <div id="lr" class="tab-content">
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-lang">Python</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code>from sklearn.linear_model import LogisticRegression
+
+# Create and train the model
+log_reg = LogisticRegression(
+    max_iter=1000,
+    random_state=42
+)
+log_reg.fit(X_train, y_train)
+
+# Make predictions
+predictions = log_reg.predict(X_test)</code></pre>
+                            </div>
+                        </div>
+                        
+                        <div id="knn" class="tab-content">
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-lang">Python</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code>from sklearn.neighbors import KNeighborsClassifier
+
+# Create and train the model
+knn = KNeighborsClassifier(
+    n_neighbors=5,
+    metric='minkowski'
+)
+knn.fit(X_train, y_train)
+
+# Make predictions
+predictions = knn.predict(X_test)</code></pre>
+                            </div>
+                        </div>
+                        
+                        <div id="svm" class="tab-content">
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-lang">Python</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                                </div>
+                                <pre><code>from sklearn.svm import SVC
+
+# Create and train the model
+svm = SVC(
+    kernel='rbf',
+    random_state=42
+)
+svm.fit(X_train, y_train)
+
+# Make predictions
+predictions = svm.predict(X_test)</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Evaluation -->
+                <div class="code-step">
+                    <div class="step-header">
+                        <div class="step-number-badge">04</div>
+                        <h3 class="step-title">Model Evaluation</h3>
+                    </div>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">Python</span>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code>from sklearn.metrics import classification_report, confusion_matrix
+
+# Generate classification report
+print(classification_report(y_test, predictions))
+
+# Generate confusion matrix
+cm = confusion_matrix(y_test, predictions)
+print(cm)
+
+# Visualize confusion matrix
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues')
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.title('Confusion Matrix')
+plt.show()</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Visualizations Section -->
+    <section id="visualizations" style="background: linear-gradient(180deg, transparent 0%, var(--bg-secondary) 50%, transparent 100%);">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-tag">Data Visualization</div>
+                <h2>Performance Graphs</h2>
+                <p class="section-description">
+                    Visual analysis of model performance and metrics
+                </p>
+            </div>
+
+            <div class="viz-grid">
+                <!-- Metrics Comparison Chart -->
+                <div class="viz-card large">
+                    <h3 class="viz-title">Model Performance Comparison</h3>
+                    <div class="chart-container">
+                        <canvas id="metricsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Precision-Recall Trade-off -->
+                <div class="viz-card">
+                    <h3 class="viz-title">Precision vs Recall</h3>
+                    <div class="chart-container">
+                        <canvas id="precisionRecallChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Model Accuracy -->
+                <div class="viz-card">
+                    <h3 class="viz-title">Accuracy Comparison</h3>
+                    <div class="chart-container">
+                        <canvas id="accuracyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p class="footer-text">
+                Machine Learning Project | Credit Card Fraud Detection
+            </p>
+            <div class="tech-tags">
+                <span class="tech-tag">Python</span>
+                <span class="tech-tag">Scikit-learn</span>
+                <span class="tech-tag">Pandas</span>
+                <span class="tech-tag">NumPy</span>
+                <span class="tech-tag">Matplotlib</span>
+                <span class="tech-tag">Seaborn</span>
+            </div>
+            <p class="footer-text" style="margin-top: 2rem; font-size: 0.85rem;">
+                85,443 test samples • 30/70 train-test split • PCA-transformed features
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Create animated particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 4 + 2;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.animationDelay = `${Math.random() * 20}s`;
+                particle.style.animationDuration = `${Math.random() * 10 + 15}s`;
+                
+                container.appendChild(particle);
+            }
+        }
+
+        createParticles();
+
+        // Tab switching function
+        function switchTab(event, tabId) {
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // Copy code function
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-block').querySelector('code');
+            const text = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.style.background = 'var(--accent-green)';
+                button.style.borderColor = 'var(--accent-green)';
+                button.style.color = 'white';
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.background = 'rgba(88, 166, 255, 0.1)';
+                    button.style.borderColor = 'var(--accent-blue)';
+                    button.style.color = 'var(--accent-blue)';
+                }, 2000);
+            });
+        }
+
+        // Chart.js configurations
+        const chartColors = {
+            dt: 'rgb(102, 126, 234)',
+            lr: 'rgb(249, 83, 108)',
+            knn: 'rgb(79, 172, 254)',
+            svm: 'rgb(67, 233, 123)'
+        };
+
+        // Create Performance Comparison Chart
+        const metricsCtx = document.getElementById('metricsChart');
+        if (metricsCtx) {
+            new Chart(metricsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Decision Tree', 'Logistic Regression', 'KNN', 'SVM'],
+                    datasets: [{
+                        label: 'Precision (%)',
+                        data: [83, 88, 92, 95],
+                        backgroundColor: 'rgba(79, 172, 254, 0.8)',
+                        borderColor: 'rgb(79, 172, 254)',
+                        borderWidth: 2
+                    }, {
+                        label: 'Recall (%)',
+                        data: [81, 61, 74, 78],
+                        backgroundColor: 'rgba(67, 233, 123, 0.8)',
+                        borderColor: 'rgb(67, 233, 123)',
+                        borderWidth: 2
+                    }, {
+                        label: 'F1-Score (%)',
+                        data: [82, 72, 82, 86],
+                        backgroundColor: 'rgba(249, 83, 108, 0.8)',
+                        borderColor: 'rgb(249, 83, 108)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#f0f6fc',
+                                font: { size: 12, family: 'Manrope' }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: 'rgba(48, 54, 61, 0.5)' },
+                            ticks: { color: '#8b949e' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#8b949e' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Create Precision-Recall Scatter Chart
+        const prCtx = document.getElementById('precisionRecallChart');
+        if (prCtx) {
+            new Chart(prCtx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Decision Tree',
+                        data: [{x: 81, y: 83}],
+                        backgroundColor: chartColors.dt,
+                        borderColor: chartColors.dt,
+                        pointRadius: 10,
+                        pointHoverRadius: 12
+                    }, {
+                        label: 'Logistic Regression',
+                        data: [{x: 61, y: 88}],
+                        backgroundColor: chartColors.lr,
+                        borderColor: chartColors.lr,
+                        pointRadius: 10,
+                        pointHoverRadius: 12
+                    }, {
+                        label: 'KNN',
+                        data: [{x: 74, y: 92}],
+                        backgroundColor: chartColors.knn,
+                        borderColor: chartColors.knn,
+                        pointRadius: 10,
+                        pointHoverRadius: 12
+                    }, {
+                        label: 'SVM',
+                        data: [{x: 78, y: 95}],
+                        backgroundColor: chartColors.svm,
+                        borderColor: chartColors.svm,
+                        pointRadius: 10,
+                        pointHoverRadius: 12
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#f0f6fc',
+                                font: { size: 12, family: 'Manrope' }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: { display: true, text: 'Precision (%)', color: '#8b949e' },
+                            min: 50,
+                            max: 100,
+                            grid: { color: 'rgba(48, 54, 61, 0.5)' },
+                            ticks: { color: '#8b949e' }
+                        },
+                        x: {
+                            title: { display: true, text: 'Recall (%)', color: '#8b949e' },
+                            min: 50,
+                            max: 100,
+                            grid: { color: 'rgba(48, 54, 61, 0.5)' },
+                            ticks: { color: '#8b949e' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Create Accuracy Chart
+        const accCtx = document.getElementById('accuracyChart');
+        if (accCtx) {
+            new Chart(accCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Decision Tree', 'Logistic Regression', 'KNN', 'SVM'],
+                    datasets: [{
+                        data: [99.97, 99.91, 99.95, 99.97],
+                        backgroundColor: [
+                            chartColors.dt,
+                            chartColors.lr,
+                            chartColors.knn,
+                            chartColors.svm
+                        ],
+                        borderColor: '#161b22',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#f0f6fc',
+                                font: { size: 11, family: 'Manrope' },
+                                padding: 15
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.2,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fade-in');
+                    
+                    // Animate bars
+                    const bars = entry.target.querySelectorAll('.bar-fill');
+                    bars.forEach((bar, index) => {
+                        const width = bar.style.width;
+                        bar.style.width = '0';
+                        setTimeout(() => {
+                            bar.style.width = width;
+                        }, index * 100 + 200);
+                    });
+                }
+            });
+        }, observerOptions);
+
+        // Observe sections
+        document.querySelectorAll('section, .model-card, .insight-card, .matrix-card, .code-step, .viz-card').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Counter animation
+        function animateValue(element, start, end, duration, suffix = '') {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const value = Math.floor(progress * (end - start) + start);
+                element.textContent = value.toLocaleString() + suffix;
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // Animate hero stats
+        const statObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const statNumber = entry.target.querySelector('.stat-number');
+                    const text = statNumber.textContent;
+                    
+                    if (text.includes('K')) {
+                        const num = parseInt(text.replace('K+', ''));
+                        statNumber.textContent = '0K+';
+                        setTimeout(() => animateValue(statNumber, 0, num, 800, 'K+'), 100);
+                    } else if (text.includes('%')) {
+                        const num = parseFloat(text.replace('%', ''));
+                        statNumber.textContent = '0%';
+                        setTimeout(() => {
+                            let current = 0;
+                            const increment = num > 90 ? 2.5 : 1; // Faster increment for high percentages
+                            const interval = setInterval(() => {
+                                current += increment;
+                                if (current >= num) {
+                                    statNumber.textContent = text;
+                                    clearInterval(interval);
+                                } else {
+                                    statNumber.textContent = current.toFixed(2) + '%';
+                                }
+                            }, 8); // Faster interval
+                        }, 100);
+                    } else {
+                        const num = parseInt(text);
+                        statNumber.textContent = '0';
+                        setTimeout(() => animateValue(statNumber, 0, num, 800), 100);
+                    }
+                    
+                    statObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.stat-box').forEach(box => {
+            statObserver.observe(box);
+        });
+    </script>
+</body>
+</html>
